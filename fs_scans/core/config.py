@@ -36,6 +36,8 @@ class FsScanConfig:
     PG_USER = os.getenv("FS_SCAN_PG_USER", "postgres")
     PG_PASSWORD = os.getenv("FS_SCAN_PG_PASSWORD", "")
     PG_REQUIRE_SSL = os.getenv("FS_SCAN_PG_REQUIRE_SSL", "false").lower() in ("true", "1", "yes")
+    # Seconds to connect before failing; 0 waits forever (the OS SYN timeout).
+    PG_CONNECT_TIMEOUT = int(os.getenv("FS_SCAN_PG_CONNECT_TIMEOUT", "10"))
 
     # The PostgreSQL database name (one database per *filesystem*; the default
     # initial target is the /glade/campaign/ filesystem).  Collections live as
@@ -68,7 +70,17 @@ class FsScanConfig:
 
     @classmethod
     def pg_connect_args(cls) -> dict:
-        return {"sslmode": "require"} if cls.PG_REQUIRE_SSL else {}
+        """A bounded connect plus TCP keepalives, the same as ``JobHistoryConfig.pg_connect_args``."""
+        args = {
+            "connect_timeout": cls.PG_CONNECT_TIMEOUT,
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 3,
+        }
+        if cls.PG_REQUIRE_SSL:
+            args["sslmode"] = "require"
+        return args
 
     # ------------------------------------------------------------ Validate
     @classmethod

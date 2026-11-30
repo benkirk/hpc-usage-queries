@@ -145,6 +145,7 @@ PostgreSQL settings (used only when `FS_SCAN_DB_BACKEND=postgres`):
 | `FS_SCAN_PG_HOST` / `FS_SCAN_PG_PORT` | `localhost` / `5432` | CNPG server |
 | `FS_SCAN_PG_USER` / `FS_SCAN_PG_PASSWORD` | `postgres` / — | credentials (keep in `.env`) |
 | `FS_SCAN_PG_REQUIRE_SSL` | `false` | set `true` to require TLS |
+| `FS_SCAN_PG_CONNECT_TIMEOUT` | `10` | seconds to connect before failing (0 = no limit) |
 | `FS_SCAN_PG_DB` | `campaign` | database name = filesystem |
 | `FS_SCAN_PG_READONLY_ROLE` | — | optional role granted `SELECT` after each swap |
 
