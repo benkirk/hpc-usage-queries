@@ -94,6 +94,7 @@ initialized on first sync.
 | `JOB_HISTORY_PG_DERECHO_DB` | `derecho_jobs` | Override Derecho database name |
 | `JOB_HISTORY_PG_CASPER_DB` | `casper_jobs` | Override Casper database name |
 | `JOB_HISTORY_PG_REQUIRE_SSL` | `false` | Require SSL/TLS for PostgreSQL |
+| `JOB_HISTORY_PG_CONNECT_TIMEOUT` | `10` | Seconds to connect before failing (0 = no limit) |
 | `JOB_HISTORY_SITE_TIMEZONE` | `America/Denver` | IANA timezone for day boundaries in daily_summary and --recalculate |
 
 Copy `.env.example` → `.env` for non-default configuration.
