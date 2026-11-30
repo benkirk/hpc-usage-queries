@@ -38,6 +38,8 @@ class JobHistoryConfig:
     PG_USER = os.getenv("JOB_HISTORY_PG_USER", "postgres")
     PG_PASSWORD = os.getenv("JOB_HISTORY_PG_PASSWORD", "")
     PG_REQUIRE_SSL = os.getenv("JOB_HISTORY_PG_REQUIRE_SSL", "false").lower() in ("true", "1", "yes")
+    # Seconds to connect before failing; 0 waits forever (the OS SYN timeout).
+    PG_CONNECT_TIMEOUT = int(os.getenv("JOB_HISTORY_PG_CONNECT_TIMEOUT", "10"))
 
     # Per-query work_mem ceiling for the spill-prone raw analytic aggregates
     # (jobs_histogram and the jobs-scan fallbacks of jobs_usage_by /
@@ -72,7 +74,22 @@ class JobHistoryConfig:
 
     @classmethod
     def pg_connect_args(cls) -> dict:
-        return {"sslmode": "require"} if cls.PG_REQUIRE_SSL else {}
+        """A bounded connect plus TCP keepalives, so a vanished server fails instead of hanging.
+
+        Matches SAM's ``sam.session.connect_args``, minus ``target_session_attrs``: the jobhist
+        CLI may read from a replica. A primary that is up but stalled (2026-11-30) still hangs a
+        query; jobhist-sync's process time limit in ncar-hpc-deploy bounds that.
+        """
+        args = {
+            "connect_timeout": cls.PG_CONNECT_TIMEOUT,
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 3,
+        }
+        if cls.PG_REQUIRE_SSL:
+            args["sslmode"] = "require"
+        return args
 
     # --------------------------------------------------- Site timezone
     # Used to determine day boundaries for daily_summary generation and
